@@ -16,10 +16,10 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !url.href.startsWith(self.registration.scope)) return;
   event.respondWith(caches.open(cache).then(async store => {
     if (event.request.mode === 'navigate') return await store.match(self.registration.scope) || fetch(event.request);
-    return await store.match(event.request) || fetch(event.request);
+    return await store.match(event.request, {ignoreVary:true}) || fetch(event.request);
   }));
 });
 `});
   }
 };
-export default defineConfig({base:'./',plugins:[offline]});
+export default defineConfig({base:'./',preview:{allowedHosts:['.preview.chatgpt.site']},plugins:[offline]});

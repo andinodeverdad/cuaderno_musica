@@ -95,12 +95,12 @@ try {
   await click('Editar canción');
   await page.getByLabel('Letra y acordes').fill(demo+'\n[C]Una nota nueva');
   await click('Guardar canción');
-  await visible(page.getByText('Una nota nueva',{exact:true}));
+  await visible(page.locator('.lyric-line').filter({hasText:'Una nota nueva'}));
   await page.reload();
   await click('Listas');
   await click('Ensayo 1');
   await page.getByRole('button',{name:/Sabor a mí Los Panchos.*Disponible/}).click();
-  await visible(page.getByText('Una nota nueva',{exact:true}));
+  await visible(page.locator('.lyric-line').filter({hasText:'Una nota nueva'}));
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed: catalog, editing, chords, capo, favorites, sets, auto-scroll, keyboard, dark mode, responsive widths, print PDF, backup, and offline reload/edit.');
 } finally {await browser.close();}
