@@ -12,9 +12,10 @@ Cancionero personal de guitarra y voz, pensado para leer desde un iPad. El reper
 
 ## Desarrollo
 
-Requiere Node.js 22.13 o posterior.
+El código fuente está en `app/`. Requiere Node.js 22.13 o posterior.
 
 ```sh
+cd app
 npm ci
 npm test
 npm run dev
@@ -33,6 +34,6 @@ En otro terminal, ejecuta `node browser.test.mjs`. Puedes definir `CHROMIUM_PATH
 
 Para un sitio con acceso restringido, hace falta una organización de GitHub Enterprise Cloud que permita publicar GitHub Pages en modo privado. La visibilidad privada del repositorio por sí sola no restringe el acceso al sitio.
 
-El repositorio fuente puede usar `main` para el código y `gh-pages` para la publicación. Después de ejecutar `npm ci` y `npm run build`, coloca el contenido de `dist/` en la raíz de `gh-pages`, añade un archivo vacío `.nojekyll` y configura GitHub Pages para publicar esa rama desde `/ (root)`. La compilación usa rutas relativas y admite las URLs de proyecto de GitHub Pages.
+GitHub Pages publica la raíz de `main`. Para actualizar el sitio, ejecuta `npm ci` y `npm run build` en `app/`, copia el contenido de `app/dist/` a la raíz del repositorio y conserva `.nojekyll`. Quita los recursos generados que ya no aparezcan en la compilación. La biblioteca personal se guarda en el navegador.
 
-El service worker exige HTTPS o localhost. Cada compilación obtiene su propia caché de recursos. La biblioteca y sus respaldos se gestionan por separado.
+El service worker exige HTTPS o localhost. Cada compilación obtiene su propia caché de recursos.
