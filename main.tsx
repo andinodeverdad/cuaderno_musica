@@ -5,6 +5,7 @@ import {backup,defaults,load,persist,restore,type Book,type Preferences} from '.
 import {chartChords,transpose} from './music.ts';
 import {Diagram,Sheet} from './Sheet.tsx';
 import {Editor} from './Editor.tsx';
+import {songReferences} from './sources.ts';
 import './style.css';
 
 const svgPaths:Record<string,ReactNode> = {
@@ -38,6 +39,7 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
   const flatPreference=pref.flats??(/[b♭]/.test(song.key.slice(1,2))||undefined);
   const key=transpose(song.key,pref.shift,flatPreference);
   const sound=transpose(song.key,pref.shift+capo,flatPreference);
+  const references = source(song.url) ? [{label:'Ver fuente de la versión ↗',url:song.url}] : songReferences(song.id);
   const chords=[...new Set(chartChords(song.text).map(chord=>transpose(chord,pref.shift,flatPreference)))];
   useEffect(()=>{
     if (!rolling) return;
@@ -143,11 +145,14 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
         {song.text.trim()?<Sheet text={song.text} shift={pref.shift} flats={flatPreference} font={performance?Math.max(30,pref.font):pref.font}/>:<div className="pending">
           <div className="pending-mark"><Icon name="music"/></div>
           <h2>Pendiente de importar</h2><p>Añade tu versión con letra y acordes para tenerla a mano al tocar.</p>
-          <button className="primary" onClick={edit}><Icon name="plus"/> Importar letra y acordes</button>
+          <div className="actions reference-actions">
+            <button className="primary" onClick={edit}><Icon name="plus"/> Importar letra y acordes</button>
+            {references.map(reference=><a className="button" key={reference.url} href={reference.url} target="_blank" rel="noreferrer">{reference.label}</a>)}
+          </div>
         </div>}
         {!performance && <div className="sheet-end">
           {song.notes && <p className="annotation">{song.notes}</p>}
-          {source(song.url) && <a href={source(song.url)} target="_blank" rel="noreferrer">Ver fuente ↗</a>}
+          {!!song.text.trim() && <div className="actions">{references.map(reference=><a key={reference.url} href={reference.url} target="_blank" rel="noreferrer">{reference.label}</a>)}</div>}
           <div className="actions">
             {!!song.text.trim() && <button onClick={()=>window.print()}>Imprimir hoja</button>}
             {!!lists.length && <select aria-label="Añadir a una lista" value="" onChange={e=>addToList(e.target.value)}>

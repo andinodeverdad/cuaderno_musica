@@ -31,6 +31,8 @@ En otro terminal, ejecuta `node browser.test.mjs`. Puedes definir `CHROMIUM_PATH
 
 ## GitHub Pages
 
+Para un sitio con acceso restringido, hace falta una organización de GitHub Enterprise Cloud que permita publicar GitHub Pages en modo privado. La visibilidad privada del repositorio por sí sola no restringe el acceso al sitio.
+
 El repositorio fuente puede usar `main` para el código y `gh-pages` para la publicación. Después de ejecutar `npm ci` y `npm run build`, coloca el contenido de `dist/` en la raíz de `gh-pages`, añade un archivo vacío `.nojekyll` y configura GitHub Pages para publicar esa rama desde `/ (root)`. La compilación usa rutas relativas y admite las URLs de proyecto de GitHub Pages.
 
 El service worker exige HTTPS o localhost. Cada compilación obtiene su propia caché de recursos. La biblioteca y sus respaldos se gestionan por separado.

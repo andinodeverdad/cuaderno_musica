@@ -180,3 +180,5 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
   .lyric-line {break-inside:avoid}
   .sheet h3 {break-after:avoid}
 }
+.reference-actions {justify-content:center}
+.reference-actions a {text-decoration:none}

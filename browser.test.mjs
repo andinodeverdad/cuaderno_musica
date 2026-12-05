@@ -16,6 +16,7 @@ try {
   await page.getByRole('searchbox').fill('sabor a mi');
   await click('Sabor a mí Los Panchos Pendiente de importar');
   await visible(page.getByRole('heading',{name:'Sabor a mí'}));
+  assert.equal(await page.getByRole("link",{name:"Ver letra y acordes ↗"}).getAttribute("href"),"https://www.cifraclub.com/trio-los-panchos/sabor-a-mi/");
   await click('Importar letra y acordes');
   const demo='{start_of_verse}\n[G]Hoy camino junto al [D]mar\n[Em]Con mi guitarra y ganas de [C]cantar\n{end_of_verse}';
   await page.getByLabel('Tono de las posiciones').fill('G');
