@@ -1,11 +1,10 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {blankSong,categories,type Song} from './catalog.ts';
-import {backup,defaults,load,persist,restore,type Book,type Preferences} from './storage.ts';
+import {backup,defaults,load,persist,restore,withStarterCharts,type Book,type Preferences} from './storage.ts';
 import {chartChords,transpose} from './music.ts';
 import {Diagram,Sheet} from './Sheet.tsx';
 import {Editor} from './Editor.tsx';
-import {songReferences} from './sources.ts';
 import './style.css';
 
 const svgPaths:Record<string,ReactNode> = {
@@ -26,7 +25,11 @@ const svgPaths:Record<string,ReactNode> = {
 function Icon({name}:{name:string}) {return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">{svgPaths[name]}</svg>;}
 const normalize=(text:string)=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const alphabet=(a:Song,b:Song)=>a.title.localeCompare(b.title,'es');
-const source=(url:string)=>/^https?:\/\//i.test(url)?url:undefined;
+function extractTabs(original:string) {
+  const row=/(?:^|\s)((?:[EADGBe]|[1-6])\|[-0-9xXhHpPbBrRsS~^/\\() ]{3,}(?:\|(?=\s|$)|(?=$)))/gm;
+  const lines=[...original.matchAll(row)].map(match=>match[1]);
+  return lines.length>=3?lines.join('\n'):'';
+}
 function SongPage({song,pref,update,performance,setPerformance,edit,favorite,toggleFavorite,lists,addToList,navigate,onPlayed}:{song:Song;pref:Preferences;update:(p:Partial<Preferences>)=>void;performance:boolean;setPerformance:(p:boolean)=>void;edit:()=>void;favorite:boolean;toggleFavorite:()=>void;lists:Book['lists'];addToList:(id:string)=>void;navigate:(delta:number)=>void;onPlayed:()=>void}) {
   const [rolling,setRolling]=useState(false);
   const [keepAwake,setKeepAwake]=useState(false);
@@ -39,11 +42,7 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
   const flatPreference=pref.flats??(/[b♭]/.test(song.key.slice(1,2))||undefined);
   const key=transpose(song.key,pref.shift,flatPreference);
   const sound=transpose(song.key,pref.shift+capo,flatPreference);
-  const catalogReferences=songReferences(song.id);
-  const references=source(song.url)
-    ? [{label:'Ver fuente de la versión ↗',url:song.url},
-       ...catalogReferences.filter(reference=>reference.label==='Ver acordes ↗' && reference.url!==song.url)]
-    : catalogReferences;
+  const tabs=extractTabs(song.original);
   const chords=[...new Set(chartChords(song.text).map(chord=>transpose(chord,pref.shift,flatPreference)))];
   useEffect(()=>{
     if (!rolling) return;
@@ -151,12 +150,13 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
           <h2>Pendiente de importar</h2><p>Añade tu versión con letra y acordes para tenerla a mano al tocar.</p>
           <div className="actions reference-actions">
             <button className="primary" onClick={edit}><Icon name="plus"/> Importar letra y acordes</button>
-            {references.map(reference=><a className="button" key={reference.url} href={reference.url} target="_blank" rel="noreferrer">{reference.label}</a>)}
+
           </div>
         </div>}
+        {tabs && <details className="tabs"><summary>Tablatura original</summary><pre>{tabs}</pre></details>}
         {!performance && <div className="sheet-end">
           {song.notes && <p className="annotation">{song.notes}</p>}
-          {!!song.text.trim() && <div className="actions">{references.map(reference=><a key={reference.url} href={reference.url} target="_blank" rel="noreferrer">{reference.label}</a>)}</div>}
+
           <div className="actions">
             {!!song.text.trim() && <button onClick={()=>window.print()}>Imprimir hoja</button>}
             {!!lists.length && <select aria-label="Añadir a una lista" value="" onChange={e=>addToList(e.target.value)}>
@@ -335,7 +335,7 @@ function App(){
           const file=e.target.files?.[0];e.target.value='';
           if(!file)return;
           try {
-            const restored=restore(await file.text());
+            const restored=withStarterCharts(restore(await file.text()));
             if (!window.confirm('¿Reemplazar la biblioteca actual con este respaldo?')) return;
             if(updateBook(()=>restored)){setStatus('Respaldo restaurado.');setSelected(restored.songs[0].id);switchView('library');}
           } catch (failure){setStatus(failure instanceof SyntaxError?'El archivo no contiene JSON válido.':failure instanceof Error?failure.message:'No se pudo restaurar el respaldo.');}

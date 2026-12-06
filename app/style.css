@@ -182,3 +182,6 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
 }
 .reference-actions {justify-content:center}
 .reference-actions a {text-decoration:none}
+
+.tabs {margin-top:24px}
+.tabs pre {font-size:clamp(.68rem,2vw,.92rem);line-height:1.4;padding:12px;background:var(--side);border:1px solid var(--line);border-radius:9px;overflow:auto;white-space:pre}

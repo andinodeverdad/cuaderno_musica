@@ -1,7 +1,7 @@
 
 const prefix = 'cuaderno:' + self.registration.scope + ':';
-const cache = prefix + 'a1f983005430c2';
-self.addEventListener('install', event => event.waitUntil(caches.open(cache).then(store => store.addAll(["./","./assets/index-ChRKkPWY.js","./assets/archive-DjE6nW_h.js","./assets/index-CkHaAAne.css","./manifest.webmanifest","./icon.png"])).then(() => self.skipWaiting())));
+const cache = prefix + '1a23d19fc35a74';
+self.addEventListener('install', event => event.waitUntil(caches.open(cache).then(store => store.addAll(["./","./assets/index-CsmLdb4A.js","./assets/archive-jfZna_63.js","./assets/index-2W8DU6Qe.css","./manifest.webmanifest","./icon.png"])).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(prefix) && key !== cache).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);

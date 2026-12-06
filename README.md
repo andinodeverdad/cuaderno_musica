@@ -1,6 +1,6 @@
 # Cuaderno de Música
 
-Cancionero personal de guitarra y voz, pensado para leer desde un iPad. El repertorio inicial contiene 36 fichas. Abre una ficha y elige **Importar letra y acordes** para guardar tu propio arreglo. Los datos viven en el navegador. El código publicado no contiene las canciones que importes.
+Cancionero personal de guitarra y voz, pensado para leer desde un iPad. Abre una ficha para leerla o editarla. El repertorio inicial incluye las letras, los acordes y la tablatura disponible de las 36 fichas suministradas para publicar. Las ediciones, los favoritos y las listas se guardan en el navegador.
 
 ## Uso
 

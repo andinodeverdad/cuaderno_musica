@@ -1,10 +1,11 @@
-import {catalog, type Song} from './catalog.ts';
+import type {Song} from './catalog.ts';
+import repertoire from './repertoire.json' with {type:'json'};
 export type Preferences = { shift:number; font:number; speed:number; flats?:boolean; capo?:number };
 export type Setlist = {id:string; name:string; songs:string[]};
 export type Book = {version:1; songs:Song[]; favorites:string[]; lists:Setlist[]; recent:string[]; prefs:Record<string,Preferences>; dark:boolean};
 export const defaults: Preferences = {shift:0,font:23,speed:24};
 const storageKey = 'cuaderno-de-musica-v1';
-const fresh:Book = {version:1,songs:catalog,favorites:[],lists:[],recent:[],prefs:{},dark:false};
+const fresh:Book = {version:1,songs:repertoire as Song[],favorites:[],lists:[],recent:[],prefs:{},dark:false};
 const stringList = (value:unknown):value is string[] => Array.isArray(value) && value.every(item=>typeof item==='string');
 const record = (value:unknown):value is Record<string,unknown> => typeof value==='object' && value!==null && !Array.isArray(value);
 const range = (value:unknown,min:number,max:number):value is number => typeof value==='number' && Number.isInteger(value) && value>=min && value<=max;
@@ -35,10 +36,24 @@ export function restore(raw:string):Book {
   if ([...value.favorites,...value.recent].some(id=>!ids.has(id))) throw Error('El respaldo hace referencia a canciones que faltan.');
   return value as unknown as Book;
 }
+const starterSongs = new Map(fresh.songs.map(song=>[song.id,song]));
+
+export function withStarterCharts(book:Book):Book {
+  return {...book,songs:book.songs.map(song=>{
+    const starter=starterSongs.get(song.id);
+    if (!starter || song.text.trim()) return song;
+    const unconfirmed=song.artist==='Artista por confirmar';
+    return {...song,text:starter.text,original:song.original||starter.original,
+      artist:unconfirmed?starter.artist:song.artist,
+      notes:unconfirmed&&song.notes==='Artista y versión por confirmar'?starter.notes:song.notes,
+      key:song.key||starter.key,capo:song.capo||starter.capo,url:song.url||starter.url};
+  })};
+}
+
 export function load():Book {
   try {
     const saved = localStorage.getItem(storageKey);
-    return saved ? restore(saved) : fresh;
+    return saved ? withStarterCharts(restore(saved)) : fresh;
   } catch { return fresh; }
 }
 export function persist(book:Book) { localStorage.setItem(storageKey,JSON.stringify(book)); }

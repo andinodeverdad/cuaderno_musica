@@ -13,11 +13,15 @@ try {
   await page.goto(address);
   await visible(page.getByText('36 canciones'));
   assert.equal(await page.locator('.song-row').count(),36);
+  assert.equal(await page.locator('.song-row').filter({hasText:'Disponible'}).count(),36);
+  await page.getByRole('button',{name:/Sin ti Los Panchos Disponible/}).click();
+  await page.getByText('Tablatura original',{exact:true}).click();
+  assert.ok(await page.locator('.tabs pre').isVisible());
+  await click('‹ Repertorio');
   await page.getByRole('searchbox').fill('sabor a mi');
-  await click('Sabor a mí Los Panchos Pendiente de importar');
+  await click('Sabor a mí Los Panchos Disponible');
   await visible(page.getByRole('heading',{name:'Sabor a mí'}));
-  assert.equal(await page.getByRole("link",{name:"Ver letra y acordes ↗"}).getAttribute("href"),"https://www.cifraclub.com/trio-los-panchos/sabor-a-mi/");
-  await click('Importar letra y acordes');
+  await click('Editar canción');
   const demo='{start_of_verse}\n[G]Hoy camino junto al [D]mar\n[Em]Con mi guitarra y ganas de [C]cantar\n{end_of_verse}';
   await page.getByLabel('Tono de las posiciones').fill('G');
   await page.getByLabel('Cejilla original').fill('2');
@@ -105,7 +109,7 @@ try {
   if (process.env.TEST_ARCHIVE) {
     await click('Configuración y respaldo');
     await page.getByLabel('Importar cancionero ZIP').setInputFiles(process.env.TEST_ARCHIVE);
-    await visible(page.getByText('35 canciones importadas. 1 ya tenían contenido.'));
+    await visible(page.getByText('0 canciones importadas. 36 ya tenían contenido.'));
     await click('Cerrar');
     await click('Todas');
     await page.getByRole('searchbox').fill('oso blanco');

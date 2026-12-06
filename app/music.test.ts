@@ -37,3 +37,13 @@ test('invalid backup data is rejected before it can be stored',()=>{
   assert.throws(()=>restore(JSON.stringify({...valid,lists:[{id:'x',name:'Lista',songs:['missing']}]})));
   assert.throws(()=>restore(JSON.stringify({...valid,prefs:{[catalog[0].id]:{shift:25,font:20,speed:15}}})));
 });
+
+test('starter charts fill older empty entries while preserving personal charts',async()=>{
+  const {withStarterCharts}=await import('./storage.ts');
+  const existing={...catalog[1],text:'[G]Mi versión'};
+  const book={version:1 as const,songs:[catalog[0],existing],favorites:[existing.id],lists:[],recent:[],prefs:{},dark:true};
+  const updated=withStarterCharts(book);
+  assert.ok(updated.songs[0].text.length>0);
+  assert.equal(updated.songs[1],existing);
+  assert.deepEqual(updated.favorites,book.favorites);
+});
