@@ -15,8 +15,14 @@ try {
   assert.equal(await page.locator('.song-row').count(),36);
   assert.equal(await page.locator('.song-row').filter({hasText:'Disponible'}).count(),36);
   await page.getByRole('button',{name:/Sin ti Los Panchos Disponible/}).click();
-  await page.getByText('Tablatura original',{exact:true}).click();
+  assert.equal(page.url(),address);
+  assert.ok(await page.locator('.sheet .lyric-line').count()>0);
   assert.ok(await page.locator('.tabs pre').isVisible());
+  await click('Tablatura');
+  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Tablatura original');
+  await click('Letra y acordes');
+  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Letra y acordes');
+  assert.equal(await page.locator('.song-view a[href^="http"]').count(),0);
   await click('‹ Repertorio');
   await page.getByRole('searchbox').fill('sabor a mi');
   await click('Sabor a mí Los Panchos Disponible');
@@ -25,7 +31,7 @@ try {
   const demo='{start_of_verse}\n[G]Hoy camino junto al [D]mar\n[Em]Con mi guitarra y ganas de [C]cantar\n{end_of_verse}';
   await page.getByLabel('Tono de las posiciones').fill('G');
   await page.getByLabel('Cejilla original').fill('2');
-  await page.getByLabel('Letra y acordes').fill(Array(15).fill(demo).join('\n\n'));
+  await page.getByRole('textbox',{name:'Letra y acordes'}).fill(Array(15).fill(demo).join('\n\n'));
   await click('Guardar canción');
   await visible(page.getByText('Posiciones G'));
   await visible(page.getByText('Tono real A'));
@@ -98,7 +104,7 @@ try {
   await page.getByRole('button',{name:/Sabor a mí Los Panchos.*Disponible/}).click();
   await visible(page.getByText('Posiciones G#'));
   await click('Editar canción');
-  await page.getByLabel('Letra y acordes').fill(demo+'\n[C]Una nota nueva');
+  await page.getByRole('textbox',{name:'Letra y acordes'}).fill(demo+'\n[C]Una nota nueva');
   await click('Guardar canción');
   await visible(page.locator('.lyric-line').filter({hasText:'Una nota nueva'}));
   await page.reload();

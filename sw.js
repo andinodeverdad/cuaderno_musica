@@ -1,14 +1,14 @@
 
 const prefix = 'cuaderno:' + self.registration.scope + ':';
-const cache = prefix + '3a98c9c9b8a785';
-const shell = new URL('./?build=3a98c9c9b8a785', self.registration.scope);
-const entry = "assets/index-CsmLdb4A.js";
+const cache = prefix + 'dc2a89eb4bf83e';
+const shell = new URL('./?build=dc2a89eb4bf83e', self.registration.scope);
+const entry = "assets/index-hGo5232k.js";
 const assetOptions = {ignoreVary:true};
 self.addEventListener('install', event => event.waitUntil((async () => {
   const store = await caches.open(cache);
   const response = await fetch(shell, {cache:'reload'});
   if (!response.ok || !(await response.clone().text()).includes(entry)) throw Error('The new app shell is not available yet.');
-  await store.addAll(["./assets/index-CsmLdb4A.js","./assets/archive-jfZna_63.js","./assets/index-2W8DU6Qe.css","./manifest.webmanifest","./icon.png"]);
+  await store.addAll(["./assets/index-hGo5232k.js","./assets/archive-BzNUSoRa.js","./assets/index-1wOm9DYp.css","./manifest.webmanifest","./icon.png"]);
   await store.put(shell, response);
   await self.skipWaiting();
 })()));

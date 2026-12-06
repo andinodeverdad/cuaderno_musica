@@ -36,6 +36,13 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
   const [notice,setNotice]=useState('');
   const [showOptions,setShowOptions]=useState(false);
   const area=useRef<HTMLDivElement>(null);
+  const lyricsSection=useRef<HTMLDivElement>(null);
+  const tabsSection=useRef<HTMLElement>(null);
+  function showSection(section:HTMLElement|null) {
+    setRolling(false);
+    section?.focus({preventScroll:true});
+    section?.scrollIntoView({block:'start'});
+  }
   const speed=useRef(pref.speed);
   speed.current=pref.speed;
   const capo=pref.capo??song.capo;
@@ -128,6 +135,10 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
         </div>
         <h1>{song.title}</h1>
         {song.artist && <p className="artist">{song.artist}</p>}
+        {tabs && !performance && <nav className="actions song-sections" aria-label="Partes de la canción">
+          <button onClick={()=>showSection(lyricsSection.current)}>Letra y acordes</button>
+          <button onClick={()=>showSection(tabsSection.current)}>Tablatura</button>
+        </nav>}
         {!!song.text.trim() && <div className="song-meta">
           {key && <span><b>Posiciones</b> {key}</span>}{sound && <span><b>Tono real</b> {sound}</span>}
           <span><b>Cejilla</b> {capo||'Sin cejilla'}</span><span><b>Afinación</b> {song.tuning||'E A D G B E'}</span>
@@ -145,7 +156,9 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
           </div>
           {!!chords.length && <details className="diagrams"><summary>Diagramas de acordes</summary><div>{chords.map(chord=><Diagram key={chord} chord={chord}/>)}</div></details>}
         </>}
-        {song.text.trim()?<Sheet text={song.text} shift={pref.shift} flats={flatPreference} font={performance?Math.max(30,pref.font):pref.font}/>:<div className="pending">
+        {song.text.trim()?<div ref={lyricsSection} tabIndex={-1} aria-label="Letra y acordes">
+          <Sheet text={song.text} shift={pref.shift} flats={flatPreference} font={performance?Math.max(30,pref.font):pref.font}/>
+        </div>:<div className="pending">
           <div className="pending-mark"><Icon name="music"/></div>
           <h2>Pendiente de importar</h2><p>Añade tu versión con letra y acordes para tenerla a mano al tocar.</p>
           <div className="actions reference-actions">
@@ -153,7 +166,9 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
 
           </div>
         </div>}
-        {tabs && <details className="tabs"><summary>Tablatura original</summary><pre>{tabs}</pre></details>}
+        {tabs && <section ref={tabsSection} tabIndex={-1} className="tabs" aria-label="Tablatura original">
+          <h2>Tablatura original</h2><pre>{tabs}</pre>
+        </section>}
         {!performance && <div className="sheet-end">
           {song.notes && <p className="annotation">{song.notes}</p>}
 
