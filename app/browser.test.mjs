@@ -11,9 +11,9 @@ const click=name=>page.getByRole('button',{name,exact:true}).click();
 const visible=locator=>locator.waitFor({state:'visible'});
 try {
   await page.goto(address);
-  await visible(page.getByText('36 canciones'));
-  assert.equal(await page.locator('.song-row').count(),36);
-  assert.equal(await page.locator('.song-row').filter({hasText:'Disponible'}).count(),36);
+  await visible(page.getByText('30 canciones'));
+  assert.equal(await page.locator('.song-row').count(),30);
+  assert.equal(await page.locator('.song-row').filter({hasText:'Disponible'}).count(),30);
   for (const row of await page.locator('.song-row').all()) {
     await row.click();
     const sheet=page.locator('.sheet');
@@ -23,14 +23,17 @@ try {
     assert.equal(await page.locator('.sheet .lyric-line').evaluateAll(lines=>lines.some(line=>/^\s*[EADGBe1-6]\|[-0-9]/.test(line.textContent))),false);
     await click('‹ Repertorio');
   }
-  await page.getByRole('button',{name:/Sin ti Los Panchos Disponible/}).click();
+  await page.getByRole('button',{name:/Yolanda Pablo Milanés.*Disponible/}).click();
   assert.equal(page.url(),address);
-  assert.equal(await page.locator('.sheet-tab').count(),8);
-  assert.equal(await page.locator('.sheet .lyric-line').count(),0);
-  assert.match(await page.locator('.sheet-tab').first().textContent(),/Em\nE\|/);
-  await click('Subir un semitono');
-  assert.match(await page.locator('.sheet-tab').first().textContent(),/Fm\nE\|/);
-  assert.equal(await page.locator('.song-view a[href^="http"]').count(),0);
+  await visible(page.getByText('Posiciones G'));
+  const firstGrid=page.locator('.chord-progression').first();
+  assert.deepEqual(await firstGrid.locator('.chord').allTextContents(),['G','C']);
+  assert.equal((await page.locator('.lyric-line').first().textContent()).includes('|'),false);
+  await click('‹ Repertorio');
+  await page.getByRole('button',{name:/Tears in Heaven Eric Clapton.*Disponible/}).click();
+  assert.ok(await page.locator('.sheet-tab').count()>0);
+  await click('Tablatura');
+  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Tablatura');
   await click('‹ Repertorio');
   await page.getByRole('searchbox').fill('sabor a mi');
   await click('Sabor a mí Los Panchos Disponible');
@@ -123,7 +126,7 @@ try {
   if (process.env.TEST_ARCHIVE) {
     await click('Configuración y respaldo');
     await page.getByLabel('Importar cancionero ZIP').setInputFiles(process.env.TEST_ARCHIVE);
-    await visible(page.getByText('0 canciones importadas. 36 ya tenían contenido.'));
+    await visible(page.getByText('0 canciones importadas. 30 ya tenían contenido.'));
     await click('Cerrar');
     await click('Todas');
     await page.getByRole('searchbox').fill('oso blanco');

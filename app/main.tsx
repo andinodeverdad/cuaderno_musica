@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {blankSong,categories,type Song} from './catalog.ts';
-import {backup,defaults,load,persist,restore,withStarterCharts,type Book,type Preferences} from './storage.ts';
+import {backup,defaults,load,persist,restore,isRetiredChart,withStarterCharts,type Book,type Preferences} from './storage.ts';
 import {chartChords,isChordLine,parse,transpose} from './music.ts';
 import {Diagram,Sheet} from './Sheet.tsx';
 import {Editor} from './Editor.tsx';
@@ -333,7 +333,7 @@ function App(){
           try {
             if(file.size>2_000_000) throw Error('El ZIP debe pesar menos de 2 MB.');
             const {readSongArchive}=await import('./archive.ts');
-            const imported=readSongArchive(new Uint8Array(await file.arrayBuffer()));
+            const imported=readSongArchive(new Uint8Array(await file.arrayBuffer())).filter(song=>!isRetiredChart(song));
             if(updateBook(current=>{
               const byId=new Map(imported.map(item=>[item.id,item]));
               let count=0;

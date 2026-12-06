@@ -38,20 +38,35 @@ export function restore(raw:string):Book {
   return value as unknown as Book;
 }
 const starterSongs = new Map(fresh.songs.map(song=>[song.id,song]));
-const previousCharts = new Map(previousArrangements.map(({id,text})=>[id,text]));
+const previousCharts = new Map(previousArrangements.map(chart=>[chart.id,chart]));
+
+function isPreviousChart(song:Song) {
+  const previous=previousCharts.get(song.id);
+  return previous?.text===song.text || previous?.additionalTexts?.includes(song.text);
+}
+
+export function isRetiredChart(song:Song) {
+  return previousCharts.get(song.id)?.retired===true && (!song.text.trim() || isPreviousChart(song));
+}
 
 export function withStarterCharts(book:Book):Book {
-  return {...book,songs:book.songs.map(song=>{
+  const songs=book.songs.filter(song=>!isRetiredChart(song)).map(song=>{
     const starter=starterSongs.get(song.id);
     if (!starter) return song;
-    if (song.text===previousCharts.get(song.id)) return {...song,text:starter.text};
+    if (isPreviousChart(song)) return {...song,text:starter.text,key:song.key||starter.key};
     if (song.text.trim()) return song;
     const unconfirmed=song.artist==='Artista por confirmar';
     return {...song,text:starter.text,original:song.original||starter.original,
       artist:unconfirmed?starter.artist:song.artist,
       notes:unconfirmed&&song.notes==='Artista y versión por confirmar'?starter.notes:song.notes,
       key:song.key||starter.key,capo:song.capo||starter.capo,url:song.url||starter.url};
-  })};
+  });
+  const ids=new Set(songs.map(song=>song.id));
+  return {...book,songs:songs.length?songs:fresh.songs,
+    favorites:book.favorites.filter(id=>ids.has(id)),
+    recent:book.recent.filter(id=>ids.has(id)),
+    prefs:Object.fromEntries(Object.entries(book.prefs).filter(([id])=>ids.has(id))),
+    lists:book.lists.map(list=>({...list,songs:list.songs.filter(id=>ids.has(id))}))};
 }
 
 export function load():Book {

@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog} from './catalog.ts';
-import {chartChords, guitarShape,isChord,parse,plainToChordPro,transpose} from './music.ts';
+import {chartChords, guitarShape,isChord,isChordLine,parse,plainToChordPro,transpose} from './music.ts';
 import {restore} from './storage.ts';
 
 test('36 distinct pending songs, in the five brief categories',()=>{
@@ -41,12 +41,27 @@ test('invalid backup data is rejected before it can be stored',()=>{
 test('starter charts fill older empty entries while preserving personal charts',async()=>{
   const {withStarterCharts}=await import('./storage.ts');
   const existing={...catalog[1],text:'[G]Mi versión'};
-  const book={version:1 as const,songs:[catalog[0],existing],favorites:[existing.id],lists:[],recent:[],prefs:{},dark:true};
+  const retired=catalog[0];
+  const book={version:1 as const,songs:[retired,catalog[2],existing],favorites:[retired.id,existing.id],lists:[{id:'set',name:'Lista',songs:[retired.id,existing.id]}],recent:[retired.id],prefs:{},dark:true};
   const updated=withStarterCharts(book);
   const {default:previous}=await import('./previous-arrangements.json',{with:{type:'json'}});
   const old=previous.find(entry=>entry.id===existing.id)!;
   assert.notEqual(withStarterCharts({...book,songs:[{...existing,text:old.text}]}).songs[0].text,old.text);
   assert.ok(updated.songs[0].text.length>0);
   assert.equal(updated.songs[1],existing);
-  assert.deepEqual(updated.favorites,book.favorites);
+  assert.ok(!updated.songs.some(song=>song.id===retired.id));
+  assert.deepEqual(updated.favorites,[existing.id]);
+  assert.deepEqual(updated.lists[0].songs,[existing.id]);
+  assert.equal(updated.recent.length,0);
+  const custom={...retired,text:'[G]Mi letra personal'};
+  assert.equal(withStarterCharts({...book,songs:[custom,existing]}).songs[0],custom);
+});
+
+
+test('the published 30-song repertoire contains sung lyrics',async()=>{
+  const {default:songs}=await import('./repertoire.json',{with:{type:'json'}});
+  assert.equal(songs.length,30);
+  for (const song of songs) {
+    assert.ok(parse(song.text).some(part=>part.kind==='line'&&!isChordLine(part.text)&&/\p{L}{2,}\s+\p{L}{2,}/u.test(part.text.replace(/\[[^\]]+\]/g,''))),song.title);
+  }
 });
