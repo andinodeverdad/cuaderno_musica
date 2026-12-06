@@ -17,14 +17,26 @@ export function transpose(chord: string, shift: number, preferFlats = /[b♭]/.t
 }
 const directives: Record<string,string> = {sov:'Verso',start_of_verse:'Verso',soc:'Estribillo',start_of_chorus:'Estribillo',sob:'Puente',start_of_bridge:'Puente',sot:'Tablatura',start_of_tab:'Tablatura',sog:'Instrumental',start_of_grid:'Instrumental'};
 export function parse(text: string) {
-  return text.replace(/\r/g,'').split('\n').map(line => {
-    const directive = line.trim().match(/^\{([\w-]+)(?::\s*(.*))?\}$/);
-    if (!directive) return {kind:'line',text:line};
-    const [,name,value] = directive;
-    if (name in directives) return {kind:'section',text:value || directives[name]};
-    if (['comment','comment_italic','comment_box','c','ci','cb'].includes(name)) return {kind:'comment',text:value || ''};
-    return {kind:'hidden',text:''};
-  });
+  const output:{kind:string;text:string}[]=[];
+  let tab:string[]|null=null;
+  for (const line of text.replace(/\r/g,'').split('\n')) {
+    const directive=line.trim().match(/^\{([\w-]+)(?::\s*(.*))?\}$/);
+    if (tab) {
+      if (directive && ['end_of_tab','eot'].includes(directive[1])) {
+        output.push({kind:'tab',text:tab.join('\n')});
+        tab=null;
+      } else tab.push(line);
+      continue;
+    }
+    if (!directive) { output.push({kind:'line',text:line}); continue; }
+    const [,name,value]=directive;
+    if (['start_of_tab','sot'].includes(name)) tab=[];
+    if (name in directives) output.push({kind:'section',text:value || directives[name]});
+    else if (['comment','comment_italic','comment_box','c','ci','cb'].includes(name)) output.push({kind:'comment',text:value || ''});
+    else output.push({kind:'hidden',text:''});
+  }
+  if (tab?.length) output.push({kind:'tab',text:tab.join('\n')});
+  return output;
 }
 export function plainToChordPro(text: string) {
   const lines = text.replace(/\r/g,'').replace(/\t/g,'    ').split('\n');

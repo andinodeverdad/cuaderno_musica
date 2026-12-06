@@ -16,12 +16,11 @@ try {
   assert.equal(await page.locator('.song-row').filter({hasText:'Disponible'}).count(),36);
   await page.getByRole('button',{name:/Sin ti Los Panchos Disponible/}).click();
   assert.equal(page.url(),address);
-  assert.ok(await page.locator('.sheet .lyric-line').count()>0);
-  assert.ok(await page.locator('.tabs pre').isVisible());
-  await click('Tablatura');
-  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Tablatura original');
-  await click('Letra y acordes');
-  assert.equal(await page.evaluate(()=>document.activeElement?.getAttribute('aria-label')),'Letra y acordes');
+  assert.equal(await page.locator('.sheet-tab').count(),8);
+  assert.equal(await page.locator('.sheet .lyric-line').count(),0);
+  assert.match(await page.locator('.sheet-tab').first().textContent(),/Em\nE\|/);
+  await click('Subir un semitono');
+  assert.match(await page.locator('.sheet-tab').first().textContent(),/Fm\nE\|/);
   assert.equal(await page.locator('.song-view a[href^="http"]').count(),0);
   await click('‹ Repertorio');
   await page.getByRole('searchbox').fill('sabor a mi');

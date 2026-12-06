@@ -5,6 +5,7 @@ export function Sheet({text,shift=0,flats,font}: {text:string;shift?:number;flat
     {parse(text).map((line,index)=>{
       if (line.kind==='hidden') return null;
       if (line.kind==='section') return <h3 key={index}>{line.text}</h3>;
+      if (line.kind==='tab') return <pre className="sheet-tab" key={index}>{line.text.replace(/\[([^\]\n]+)\]/g,(token,chord:string)=>isChord(chord)?transpose(chord,shift,flats).padEnd(chord.length):token)}</pre>;
       if (line.kind==='comment') return <p className="annotation" key={index}>{line.text}</p>;
       if (!line.text.trim()) return <div key={index} className="stanza-gap"/>;
       // A word stays together, including any chord placed inside it.

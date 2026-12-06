@@ -49,7 +49,7 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
   const flatPreference=pref.flats??(/[b♭]/.test(song.key.slice(1,2))||undefined);
   const key=transpose(song.key,pref.shift,flatPreference);
   const sound=transpose(song.key,pref.shift+capo,flatPreference);
-  const tabs=extractTabs(song.original);
+  const tabs=/^\{(?:start_of_tab|sot)(?:[:}])/m.test(song.text)?'':extractTabs(song.original);
   const chords=[...new Set(chartChords(song.text).map(chord=>transpose(chord,pref.shift,flatPreference)))];
   useEffect(()=>{
     if (!rolling) return;

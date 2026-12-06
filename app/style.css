@@ -188,3 +188,5 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
 
 .song-sections {margin-top:16px}
 .tabs h2 {font-size:1.4rem;letter-spacing:0}
+
+.sheet-tab {font-size:clamp(.86rem,.65em,1.45rem);line-height:1.45;padding:12px;margin:8px 0 21px;background:var(--side);border:1px solid var(--line);border-radius:9px;overflow:auto;white-space:pre}
