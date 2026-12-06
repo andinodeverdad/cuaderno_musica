@@ -14,6 +14,15 @@ try {
   await visible(page.getByText('36 canciones'));
   assert.equal(await page.locator('.song-row').count(),36);
   assert.equal(await page.locator('.song-row').filter({hasText:'Disponible'}).count(),36);
+  for (const row of await page.locator('.song-row').all()) {
+    await row.click();
+    const sheet=page.locator('.sheet');
+    assert.ok(await sheet.isVisible());
+    assert.equal(await page.locator('.song-view a[href^="http"]').count(),0);
+    assert.equal(await page.locator('.sheet-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth),true);
+    assert.equal(await page.locator('.sheet .lyric-line').evaluateAll(lines=>lines.some(line=>/^\s*[EADGBe1-6]\|[-0-9]/.test(line.textContent))),false);
+    await click('‹ Repertorio');
+  }
   await page.getByRole('button',{name:/Sin ti Los Panchos Disponible/}).click();
   assert.equal(page.url(),address);
   assert.equal(await page.locator('.sheet-tab').count(),8);

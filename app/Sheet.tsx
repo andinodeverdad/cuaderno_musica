@@ -1,26 +1,39 @@
 import {Fragment} from 'react';
-import {guitarShape, isChord, parse, transpose} from './music.ts';
+import {guitarShape, isChord, isChordLine, parse, transpose} from './music.ts';
 export function Sheet({text,shift=0,flats,font}: {text:string;shift?:number;flats?:boolean;font?:number}) {
   return <div className="sheet" style={{fontSize:font}}>
     {parse(text).map((line,index)=>{
       if (line.kind==='hidden') return null;
       if (line.kind==='section') return <h3 key={index}>{line.text}</h3>;
-      if (line.kind==='tab') return <pre className="sheet-tab" key={index}>{line.text.replace(/\[([^\]\n]+)\]/g,(token,chord:string)=>isChord(chord)?transpose(chord,shift,flats).padEnd(chord.length):token)}</pre>;
+      if (line.kind==='tab') return <pre className="sheet-tab" key={index} tabIndex={0} aria-label="Tablatura">{line.text.replace(/\[([^\]\n]+)\]/g,(token,chord:string)=>isChord(chord)?transpose(chord,shift,flats).padEnd(chord.length):token)}</pre>;
       if (line.kind==='comment') return <p className="annotation" key={index}>{line.text}</p>;
       if (!line.text.trim()) return <div key={index} className="stanza-gap"/>;
+      if (isChordLine(line.text)) return <div className="chord-progression" key={index}>
+        {line.text.split(/(\[[^\]\n]+\])/g).map((part,i)=>i%2===1
+          ? <b key={i} className="chord">{transpose(part.slice(1,-1),shift,flats)}</b>
+          : part.trim() && <span key={i}>{part.trim()}</span>)}
+      </div>;
       // A word stays together, including any chord placed inside it.
-      const words = line.text.match(/(?:\[[^\]\n]*\]|[^\s[]|\[(?![^\]\n]*\]))+|[^\S\n]+/g) || [line.text];
+      const lyric=line.text.trimStart().replace(/^(?:\[[^\]\n]+\][ \t]*)+(?=\S)/,prefix=>{
+        const chords=[...prefix.matchAll(/\[([^\]\n]+)\]/g)];
+        return chords.every(match=>isChord(match[1]))?prefix.replace(/\s+/g,''):prefix;
+      });
+      const words=lyric.match(/(?:\[[^\]\n]*\]|[^\s[]|\[(?![^\]\n]*\]))+|[^\S\n]+/g)||[lyric];
       const hasChords = [...line.text.matchAll(/\[([^\]\n]+)\]/g)].some(match=>isChord(match[1]));
       return <div key={index} className={'lyric-line'+(hasChords?' has-chords':'')}>
         {words.map((word,i)=> {
           if (!word.trim()) return <Fragment key={i}>{'\u00a0'.repeat(word.length-1)+' '}</Fragment>;
-          const parts = word.split(/(\[[^\]\n]+\])/g);
+          const parts=word.split(/((?:\[[^\]\n]+\])+)/g);
+          const chordGroups=parts.map((part,j)=>j%2===1?[...part.matchAll(/\[([^\]\n]+)\]/g)].map(match=>match[1]):[]);
           return <span key={i} className="word">{parts.map((part,j)=>{
             if (j%2===0) return part;
-            const chord=part.slice(1,-1);
-            if (!isChord(chord)) return part;
-            return <span key={j} className="syllable"><span className="chord">{transpose(chord,shift,flats)}</span><span>{parts[j+1] || '\u00a0'}</span></span>;
-          }).filter((_,j)=>!(j>0 && j%2===0 && isChord(parts[j-1].slice(1,-1))))}</span>;
+            const chords=chordGroups[j];
+            if (!chords.every(isChord)) return part;
+            return <span key={j} className="syllable">
+              <span className="chord">{chords.map(chord=>transpose(chord,shift,flats)).join('  ')}</span>
+              <span>{parts[j+1] || '\u00a0'}</span>
+            </span>;
+          }).filter((_,j)=>!(j>0 && j%2===0 && chordGroups[j-1].every(isChord)))}</span>;
         })}
       </div>;
     })}

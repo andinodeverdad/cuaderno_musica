@@ -43,6 +43,9 @@ test('starter charts fill older empty entries while preserving personal charts',
   const existing={...catalog[1],text:'[G]Mi versión'};
   const book={version:1 as const,songs:[catalog[0],existing],favorites:[existing.id],lists:[],recent:[],prefs:{},dark:true};
   const updated=withStarterCharts(book);
+  const {default:previous}=await import('./previous-arrangements.json',{with:{type:'json'}});
+  const old=previous.find(entry=>entry.id===existing.id)!;
+  assert.notEqual(withStarterCharts({...book,songs:[{...existing,text:old.text}]}).songs[0].text,old.text);
   assert.ok(updated.songs[0].text.length>0);
   assert.equal(updated.songs[1],existing);
   assert.deepEqual(updated.favorites,book.favorites);

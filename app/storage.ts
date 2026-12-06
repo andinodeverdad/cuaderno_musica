@@ -1,6 +1,6 @@
 import type {Song} from './catalog.ts';
 import repertoire from './repertoire.json' with {type:'json'};
-import legacySinTi from './legacy-sin-ti.json' with {type:'json'};
+import previousArrangements from './previous-arrangements.json' with {type:'json'};
 export type Preferences = { shift:number; font:number; speed:number; flats?:boolean; capo?:number };
 export type Setlist = {id:string; name:string; songs:string[]};
 export type Book = {version:1; songs:Song[]; favorites:string[]; lists:Setlist[]; recent:string[]; prefs:Record<string,Preferences>; dark:boolean};
@@ -38,12 +38,13 @@ export function restore(raw:string):Book {
   return value as unknown as Book;
 }
 const starterSongs = new Map(fresh.songs.map(song=>[song.id,song]));
+const previousCharts = new Map(previousArrangements.map(({id,text})=>[id,text]));
 
 export function withStarterCharts(book:Book):Book {
   return {...book,songs:book.songs.map(song=>{
     const starter=starterSongs.get(song.id);
     if (!starter) return song;
-    if (song.id==='catalog-0-0' && song.text===legacySinTi) return {...song,text:starter.text};
+    if (song.text===previousCharts.get(song.id)) return {...song,text:starter.text};
     if (song.text.trim()) return song;
     const unconfirmed=song.artist==='Artista por confirmar';
     return {...song,text:starter.text,original:song.original||starter.original,

@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {createRoot} from 'react-dom/client';
 import {blankSong,categories,type Song} from './catalog.ts';
 import {backup,defaults,load,persist,restore,withStarterCharts,type Book,type Preferences} from './storage.ts';
-import {chartChords,transpose} from './music.ts';
+import {chartChords,isChordLine,parse,transpose} from './music.ts';
 import {Diagram,Sheet} from './Sheet.tsx';
 import {Editor} from './Editor.tsx';
 import './style.css';
@@ -49,7 +49,15 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
   const flatPreference=pref.flats??(/[b♭]/.test(song.key.slice(1,2))||undefined);
   const key=transpose(song.key,pref.shift,flatPreference);
   const sound=transpose(song.key,pref.shift+capo,flatPreference);
-  const tabs=/^\{(?:start_of_tab|sot)(?:[:}])/m.test(song.text)?'':extractTabs(song.original);
+  const chart=parse(song.text);
+  const hasInlineTabs=chart.some(part=>part.kind==='tab');
+  const hasLyrics=chart.some(part=>part.kind==='line'&&part.text.trim()&&!isChordLine(part.text));
+  const tabs=hasInlineTabs?'':extractTabs(song.original);
+  const hasTabs=hasInlineTabs||Boolean(tabs);
+  function showTabs() {
+    if (hasInlineTabs) showSection(lyricsSection.current?.querySelector('.sheet-tab')||null);
+    else showSection(tabsSection.current);
+  }
   const chords=[...new Set(chartChords(song.text).map(chord=>transpose(chord,pref.shift,flatPreference)))];
   useEffect(()=>{
     if (!rolling) return;
@@ -135,9 +143,9 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
         </div>
         <h1>{song.title}</h1>
         {song.artist && <p className="artist">{song.artist}</p>}
-        {tabs && !performance && <nav className="actions song-sections" aria-label="Partes de la canción">
+        {hasTabs && hasLyrics && !performance && <nav className="actions song-sections" aria-label="Partes de la canción">
           <button onClick={()=>showSection(lyricsSection.current)}>Letra y acordes</button>
-          <button onClick={()=>showSection(tabsSection.current)}>Tablatura</button>
+          <button onClick={showTabs}>Tablatura</button>
         </nav>}
         {!!song.text.trim() && <div className="song-meta">
           {key && <span><b>Posiciones</b> {key}</span>}{sound && <span><b>Tono real</b> {sound}</span>}

@@ -1,7 +1,13 @@
 const sharps = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const flats = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 const chordPattern = /^([A-G][#b♯♭]{0,2})((?:maj|min|dom|sus|add|dim|aug|no|m|M|Δ|ø|°|[0-9#b♯♭()+/−-])*)(?:\/([A-G][#b♯♭]{0,2}))?$/;
-export function isChord(value: string) { return chordPattern.test(value); }
+export function isChord(value: string) {
+  return chordPattern.test(value) && value.split('(').length===value.split(')').length;
+}
+export function isChordLine(value:string) {
+  const withoutChords=value.replace(/\[([^\]\n]+)\]/g,(token,chord:string)=>isChord(chord)?'':token);
+  return withoutChords!==value && /^[\s|/().×xX0-9-]*$/.test(withoutChords);
+}
 function move(note: string, shift: number, preferFlats: boolean) {
   const base = sharps.indexOf(note[0]);
   const accidental = Array.from(note.slice(1)).reduce((sum, char) => sum + ('#♯'.includes(char) ? 1 : -1), 0);
@@ -11,7 +17,7 @@ function move(note: string, shift: number, preferFlats: boolean) {
 }
 export function transpose(chord: string, shift: number, preferFlats = /[b♭]/.test(chord.slice(1,2))) {
   const match = chord.match(chordPattern);
-  if (!match || shift % 12 === 0) return chord;
+  if (!match || !isChord(chord) || shift % 12 === 0) return chord;
   const [,root,suffix,bass] = match;
   return move(root, shift, preferFlats) + suffix + (bass ? '/' + move(bass, shift, preferFlats) : '');
 }

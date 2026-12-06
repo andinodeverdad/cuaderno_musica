@@ -190,3 +190,16 @@ pre {white-space:pre-wrap;overflow-wrap:anywhere}
 .tabs h2 {font-size:1.4rem;letter-spacing:0}
 
 .sheet-tab {font-size:clamp(.86rem,.65em,1.45rem);line-height:1.45;padding:12px;margin:8px 0 21px;background:var(--side);border:1px solid var(--line);border-radius:9px;overflow:auto;white-space:pre}
+
+.sheet h3 {color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:.35rem;margin-top:1.35rem}
+.sheet h3:first-child {margin-top:.5rem}
+.sheet .annotation {margin:.5rem 0;line-height:1.55}
+.chord-progression {display:flex;align-items:baseline;flex-wrap:wrap;gap:.32em .76em;margin:.4em 0 .58em}
+.chord-progression .chord {font-size:.76em}
+.chord-progression span {font:500 .7em/1.4 system-ui;color:var(--muted)}
+.sheet-tab {max-width:100%;overscroll-behavior-inline:contain}
+@media print {
+  .sheet-tab,.chord-progression {break-inside:avoid}
+  .sheet-tab {font-size:10pt}
+}
+.syllable .chord {white-space:pre-wrap}
