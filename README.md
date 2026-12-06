@@ -4,6 +4,8 @@ Cancionero personal de guitarra y voz, pensado para leer desde un iPad. El reper
 
 ## Uso
 
+- En **Configuración → Importar cancionero ZIP**, selecciona un archivo con las fichas Markdown numeradas. El contenido se procesa en este navegador y se conserva la ficha original. La importación completa las fichas del repertorio que están vacías y conserva las que ya tienen contenido.
+
 - Escribe acordes ChordPro entre corchetes justo antes de la sílaba, por ejemplo `[G]Hoy camino junto al [D]mar`. Usa `{start_of_verse}` y `{end_of_verse}` para marcar un verso. También puedes importar texto con una línea de acordes monoespaciada encima de cada línea de letra.
 - Las **Posiciones** indican el tono de los acordes que tocas. El **Tono real** añade la altura de la cejilla. La cejilla de lectura no cambia las posiciones escritas.
 - Pulsa **Tocar** para ampliar la letra. **Auto-desplazar** inicia el desplazamiento y **Ajustes de lectura** permite cambiar su velocidad. Pantalla completa y bloqueo de pantalla dependen del navegador.

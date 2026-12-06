@@ -102,6 +102,21 @@ try {
   await click('Ensayo 1');
   await page.getByRole('button',{name:/Sabor a mí Los Panchos.*Disponible/}).click();
   await visible(page.locator('.lyric-line').filter({hasText:'Una nota nueva'}));
+  if (process.env.TEST_ARCHIVE) {
+    await click('Configuración y respaldo');
+    await page.getByLabel('Importar cancionero ZIP').setInputFiles(process.env.TEST_ARCHIVE);
+    await visible(page.getByText('35 canciones importadas. 1 ya tenían contenido.'));
+    await click('Cerrar');
+    await click('Todas');
+    await page.getByRole('searchbox').fill('oso blanco');
+    await page.getByRole('button',{name:/Oso blanco IZARO.*Disponible/}).click();
+    assert.ok(await page.locator('.sheet .chord').count()>0);
+    await page.reload();
+    await click('Todas');
+    await page.getByRole('searchbox').fill('oso blanco');
+    await page.getByRole('button',{name:/Oso blanco IZARO.*Disponible/}).click();
+    assert.ok(await page.locator('.sheet .chord').count()>0);
+  }
   assert.deepEqual(errors,[]);
   console.log('Browser checks passed: catalog, editing, chords, capo, favorites, sets, auto-scroll, keyboard, dark mode, responsive widths, print PDF, backup, and offline reload/edit.');
 } finally {await browser.close();}

@@ -39,7 +39,11 @@ function SongPage({song,pref,update,performance,setPerformance,edit,favorite,tog
   const flatPreference=pref.flats??(/[b♭]/.test(song.key.slice(1,2))||undefined);
   const key=transpose(song.key,pref.shift,flatPreference);
   const sound=transpose(song.key,pref.shift+capo,flatPreference);
-  const references = source(song.url) ? [{label:'Ver fuente de la versión ↗',url:song.url}] : songReferences(song.id);
+  const catalogReferences=songReferences(song.id);
+  const references=source(song.url)
+    ? [{label:'Ver fuente de la versión ↗',url:song.url},
+       ...catalogReferences.filter(reference=>reference.label==='Ver acordes ↗' && reference.url!==song.url)]
+    : catalogReferences;
   const chords=[...new Set(chartChords(song.text).map(chord=>transpose(chord,pref.shift,flatPreference)))];
   useEffect(()=>{
     if (!rolling) return;
@@ -298,9 +302,35 @@ function App(){
     <dialog className="settings-dialog" ref={settingsDialog} onCancel={()=>setSettings(false)} aria-label="Configuración y respaldo">
       <div className="editor-heading"><h2>Configuración</h2><button onClick={()=>setSettings(false)}>Cerrar</button></div>
       <p className="offline"><Icon name={offline?'check':'book'}/> {offline?'Disponible sin conexión':'Preparando el acceso sin conexión'}</p>
-      <h3>Tu biblioteca</h3><p>Las canciones y los ajustes se guardan en este navegador. Usa un respaldo para transferirlos a otro dispositivo.</p>
+      <h3>Tu biblioteca</h3><p>Importa el ZIP del cancionero para cargar varias canciones a la vez. Las canciones y los ajustes se guardan en este navegador. Usa un respaldo para transferirlos a otro dispositivo.</p>
       <div className="actions">
-        <button className="primary" onClick={()=>backup(book)}>Descargar respaldo</button>
+        <label className="button primary file">Importar cancionero ZIP<input type="file" accept=".zip,application/zip" aria-label="Importar cancionero ZIP" onChange={async e=>{
+          const file=e.target.files?.[0];e.target.value='';
+          if(!file)return;
+          try {
+            if(file.size>2_000_000) throw Error('El ZIP debe pesar menos de 2 MB.');
+            const {readSongArchive}=await import('./archive.ts');
+            const imported=readSongArchive(new Uint8Array(await file.arrayBuffer()));
+            if(updateBook(current=>{
+              const byId=new Map(imported.map(item=>[item.id,item]));
+              let count=0;
+              const songs=current.songs.map(item=>{
+                const entry=byId.get(item.id);
+                byId.delete(item.id);
+                if (!entry || item.text.trim()) return item;
+                count++;
+                return {...item,text:entry.text,original:entry.original,
+                  artist:item.artist==='Artista por confirmar'?entry.artist:item.artist,
+                  notes:item.notes==='Artista y versión por confirmar'&&entry.artist!=='Artista por confirmar'?'':item.notes,
+                  key:item.key||entry.key,capo:item.capo||entry.capo,url:item.url||entry.url};
+              });
+              count+=byId.size;
+              setStatus(`${count} canciones importadas. ${imported.length-count} ya tenían contenido.`);
+              return {...current,songs:[...songs,...byId.values()]};
+            })) return;
+          } catch (failure){setStatus(failure instanceof Error?failure.message:'No se pudo importar el ZIP.');}
+        }}/></label>
+        <button onClick={()=>backup(book)}>Descargar respaldo</button>
         <label className="button file">Restaurar respaldo<input type="file" accept=".json,application/json" aria-label="Restaurar respaldo" onChange={async e=>{
           const file=e.target.files?.[0];e.target.value='';
           if(!file)return;
